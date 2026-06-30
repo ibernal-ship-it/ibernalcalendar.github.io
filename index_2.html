@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Entregas — Contenido Audiovisual</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
+
+:root{
+  --bg: #16161A;
+  --panel: #202024;
+  --panel-border: #2C2C32;
+  --ink: #F1EFE9;
+  --ink-dim: #9A9AA3;
+  --amber: #E8A33D;
+  --amber-dim: #4A3A1E;
+  --teal: #3FC1AE;
+  --teal-dim: #1E3A38;
+  --violet: #9B8AFB;
+  --violet-dim: #312C52;
+  --rose: #E8729D;
+  --rose-dim: #4A2C3A;
+  --rule: #34343B;
+  --green: #6FCF8F;
+  --green-dim: #1E3A28;
+  --blocked: #D9714E;
+  --blocked-dim: #432A22;
+}
+
+*{ box-sizing: border-box; }
+
+body{
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Archivo', sans-serif;
+  padding: 48px 24px 80px;
+}
+
+.wrap{ max-width: 760px; margin: 0 auto; }
+
+.header{
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 24px;
+}
+
+.eyebrow{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+h1{
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+  line-height: 1;
+}
+
+.sub{ color: var(--ink-dim); font-size: 15px; max-width: 480px; }
+
+.sync-status{
+  margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sync-status::before{
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-dim); flex-shrink: 0;
+}
+.sync-status.live::before{ background: var(--green); }
+.sync-status.error::before{ background: var(--blocked); }
+
+.room-info{
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.room-info .room-code{
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  color: var(--teal);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.room-info button{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink-dim);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all .12s ease;
+}
+.room-info button:hover{ color: var(--ink); border-color: var(--ink-dim); }
+
+.section-title{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin: 36px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after{ content: ''; flex: 1; height: 1px; background: var(--rule); }
+.section-title.pending{ color: var(--blocked); }
+
+.rail{ position: relative; padding-left: 36px; min-height: 20px; }
+.rail::before{
+  content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px;
+  width: 1px; background: var(--rule);
+}
+.rail.empty::before{ display: none; }
+
+.item{ position: relative; margin-bottom: 14px; }
+
+.node{
+  position: absolute; left: -36px; top: 22px; width: 15px; height: 15px;
+  border-radius: 50%; border: 2px solid var(--bg); z-index: 2;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.node.done{ background: var(--green) !important; box-shadow: 0 0 0 1px var(--green) !important; }
+
+.card{
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 30px 104px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  transition: border-color .15s ease, opacity .15s ease;
+}
+.card:hover{ border-color: var(--ink-dim); }
+
+.pending-card{
+  background: var(--panel);
+  border: 1px solid var(--blocked-dim);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.check{
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 1.5px solid var(--rule); background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0;
+  transition: background .15s ease, border-color .15s ease;
+}
+.check:hover{ border-color: var(--ink-dim); }
+.check svg{ width: 13px; height: 13px; opacity: 0; transition: opacity .1s ease; }
+.check.checked{ background: var(--green); border-color: var(--green); }
+.check.checked svg{ opacity: 1; }
+
+.daycol{ border-right: 1px solid var(--rule); padding-right: 14px; }
+.dayname{ font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 0.02em; line-height: 1.1; }
+.daynum{ font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--ink-dim); margin-top: 5px; line-height: 1.3; }
+
+.content .title{ font-size: 15.5px; font-weight: 600; margin-bottom: 4px; transition: color .15s ease; }
+.content .moment{
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--ink-dim);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.pending-card .moment{ color: var(--blocked); }
+
+.tag{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+  padding: 6px 12px; border-radius: 20px; white-space: nowrap;
+}
+
+.del, .edit{
+  width: 26px; height: 26px; border-radius: 6px; border: 1px solid transparent;
+  background: transparent; color: var(--ink-dim); cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all .12s ease;
+}
+.del:hover{ background: var(--blocked-dim); color: var(--blocked); border-color: var(--blocked-dim); }
+.del.confirm{ background: var(--blocked); color: var(--bg); border-color: var(--blocked); font-size: 10px; width: auto; padding: 0 8px; font-family: 'JetBrains Mono', monospace; }
+.edit{ font-size: 13px; }
+.edit:hover{ background: var(--violet-dim); color: var(--violet); border-color: var(--violet-dim); }
+.actions{ display: flex; gap: 4px; }
+
+.item.is-done .card{ opacity: 0.5; }
+.item.is-done .title{ text-decoration: line-through; color: var(--ink-dim); }
+
+.empty-msg{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-dim);
+  padding: 14px 0 4px; opacity: .7;
+}
+
+.add-row{ padding-left: 36px; margin-top: 10px; }
+.add-btn{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  background: transparent; border: 1px dashed var(--rule); color: var(--ink-dim);
+  border-radius: 8px; padding: 10px 16px; cursor: pointer; width: 100%;
+  text-align: left; letter-spacing: 0.03em; transition: all .12s ease;
+}
+.add-btn:hover{ border-color: var(--ink-dim); color: var(--ink); }
+
+.form-card{
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px;
+  padding: 18px 20px; margin-top: 4px;
+}
+.form-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-grid.full{ grid-template-columns: 1fr; }
+.form-card input, .form-card select{
+  width: 100%; background: var(--bg); border: 1px solid var(--rule); color: var(--ink);
+  border-radius: 6px; padding: 9px 11px; font-family: 'Archivo', sans-serif; font-size: 13.5px;
+}
+.form-card label{
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-dim);
+  text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 5px;
+}
+.form-actions{ display: flex; gap: 8px; margin-top: 6px; }
+.btn{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; border-radius: 7px;
+  padding: 9px 16px; cursor: pointer; border: 1px solid transparent; letter-spacing: 0.03em;
+}
+.btn-primary{ background: var(--ink); color: var(--bg); }
+.btn-primary:hover{ opacity: .9; }
+.btn-ghost{ background: transparent; color: var(--ink-dim); border-color: var(--rule); }
+.btn-ghost:hover{ color: var(--ink); border-color: var(--ink-dim); }
+
+footer{
+  margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--rule);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim); letter-spacing: 0.03em;
+}
+
+/* --- Room gate (create / join) --- */
+.gate-wrap{
+  max-width: 480px; margin: 80px auto; padding: 0 24px;
+}
+.gate-eyebrow{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em;
+  color: var(--ink-dim); text-transform: uppercase; margin-bottom: 10px;
+}
+.gate-title{
+  font-family: 'Bebas Neue', sans-serif; font-size: 40px; line-height: 1; margin: 0 0 14px;
+}
+.gate-sub{ color: var(--ink-dim); font-size: 14.5px; margin-bottom: 28px; line-height: 1.5; }
+.gate-card{
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px;
+  padding: 22px; margin-bottom: 16px;
+}
+.gate-card h3{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--ink); margin: 0 0 6px;
+}
+.gate-card p{ color: var(--ink-dim); font-size: 13px; margin: 0 0 14px; line-height: 1.5; }
+.gate-card input{
+  width: 100%; background: var(--bg); border: 1px solid var(--rule); color: var(--ink);
+  border-radius: 6px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  margin-bottom: 10px;
+}
+.gate-error{ color: var(--blocked); font-size: 12px; font-family: 'JetBrains Mono', monospace; margin-top: -4px; margin-bottom: 10px; display: none; }
+.gate-error.show{ display: block; }
+.gate-note{
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-dim); opacity: .7;
+  margin-top: 24px; line-height: 1.6;
+}
+
+@media (max-width: 520px){
+  .card{ grid-template-columns: 26px 78px 1fr auto; }
+  .card .tag{ grid-column: 1 / -1; justify-self: start; margin-top: 4px; margin-left: 38px; }
+  .pending-card{ grid-template-columns: 26px 1fr auto; }
+  .pending-card .tag{ grid-column: 1 / -1; margin-left: 38px; margin-top: 4px; }
+  .dayname{ font-size: 14px; }
+  .daynum{ font-size: 10.5px; }
+  .form-grid{ grid-template-columns: 1fr; }
+  h1{ font-size: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="gate-wrap" id="gateWrap" style="display:none;">
+  <div class="gate-eyebrow">Producción audiovisual</div>
+  <div class="gate-title">CALENDARIO DE ENTREGAS</div>
+  <div class="gate-sub">Para que tu equipo edite el mismo calendario en tiempo real, primero crea una sala compartida o únete a una existente con un código.</div>
+
+  <div class="gate-card">
+    <h3>Crear sala nueva</h3>
+    <p>Úsalo solo una vez. Genera un código que luego compartes con tu equipo.</p>
+    <button class="btn btn-primary" id="gateCreateBtn" style="width:100%;">Crear sala</button>
+  </div>
+
+  <div class="gate-card">
+    <h3>Unirme con un código</h3>
+    <p>Pide el código a quien creó la sala y pégalo aquí.</p>
+    <input type="text" id="gateJoinInput" placeholder="Ej. Fd55uogXyxYdnXJvnyN8Xo">
+    <div class="gate-error" id="gateError">No se pudo conectar con ese código. Verifica que esté bien copiado.</div>
+    <button class="btn btn-ghost" id="gateJoinBtn" style="width:100%;">Unirme</button>
+  </div>
+
+  <div class="gate-note">El código identifica tu sala compartida en un almacenamiento externo gratuito (kvdb.io), no de Anthropic/Claude. Cualquiera con el código o este archivo puede editar el calendario.</div>
+</div>
+
+<div class="wrap" id="appWrap" style="display:none;">
+
+  <div class="header">
+    <div class="eyebrow">Producción audiovisual</div>
+    <h1>CALENDARIO DE ENTREGAS</h1>
+    <div class="sub">Marca tareas, agrega nuevas o elimínalas. Los cambios se comparten con cualquiera que tenga el código de esta sala.</div>
+    <div class="sync-status" id="syncStatus">Conectando…</div>
+    <div class="room-info" id="roomInfo" style="display:none;">
+      <span>Código de equipo:</span>
+      <code class="room-code" id="roomCodeDisplay"></code>
+      <button id="copyRoomBtn">Copiar</button>
+      <button id="leaveRoomBtn">Cambiar de sala</button>
+    </div>
+  </div>
+
+  <div class="section-title">Línea de tiempo</div>
+  <div class="rail" id="railTimeline"></div>
+  <div class="add-row">
+    <button class="add-btn" id="addTimelineBtn">+ Agregar tarea a la línea de tiempo</button>
+    <div id="formTimeline"></div>
+  </div>
+
+  <div class="section-title pending">Esperando aprobación del cliente</div>
+  <div id="listPending"></div>
+  <div class="add-row" style="padding-left:0;">
+    <button class="add-btn" id="addPendingBtn">+ Agregar tarea pendiente de aprobación</button>
+    <div id="formPending"></div>
+  </div>
+
+  <footer id="footerCount">0 tareas</footer>
+</div>
+
+<script>
+var KVDB_BASE = 'https://kvdb.io';
+var TASKS_KEY = 'tasks';
+var ROOM_STORAGE_KEY = 'calendario_room_id_v1';
+var POLL_MS = 10000;
+
+var statusEl, railTimeline, listPending, footerCount;
+var tasks = [];
+var lastSerialized = '';
+var pendingDelete = null;
+var editingId = null;
+var formOpen = false;
+var currentRoom = null;
+var pollTimer = null;
+
+var PALETTE = [
+  {key:'amber', bg:'var(--amber-dim)', fg:'var(--amber)', dot:'var(--amber)'},
+  {key:'teal',  bg:'var(--teal-dim)',  fg:'var(--teal)',  dot:'var(--teal)'},
+  {key:'violet',bg:'var(--violet-dim)',fg:'var(--violet)',dot:'var(--violet)'},
+  {key:'rose',  bg:'var(--rose-dim)',  fg:'var(--rose)',  dot:'var(--rose)'}
+];
+
+function colorFor(label){
+  var str = (label || '?').toUpperCase();
+  var hash = 0;
+  for (var i = 0; i < str.length; i++){ hash = (hash * 31 + str.charCodeAt(i)) >>> 0; }
+  return PALETTE[hash % PALETTE.length];
+}
+
+function uid(){ return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+var WEEKDAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function formatDate(iso){
+  if(!iso) return { dayname: '—', daynum: '' };
+  var p = iso.split('-');
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  if(isNaN(d.getTime())) return { dayname: '—', daynum: '' };
+  return { dayname: WEEKDAYS[d.getDay()], daynum: d.getDate() + ' de ' + MONTHS[d.getMonth()] };
+}
+
+var SEED = [
+  {id: uid(), section: 'timeline', date: '2026-07-01', title: 'Manpower', moment: 'Entrega — sin franja horaria especificada', responsible: 'AM', done: false},
+  {id: uid(), section: 'timeline', date: '2026-07-02', title: 'Reel sin guion de talento', moment: 'Por la tarde', responsible: 'AM', done: false},
+  {id: uid(), section: 'timeline', date: '2026-07-03', title: 'Reel sin guion UPN + Recap', moment: 'Por la tarde', responsible: 'AM', done: false},
+  {id: uid(), section: 'timeline', date: '2026-07-06', title: 'SE Talks Xertica', moment: 'Entrega — sin franja horaria especificada', responsible: 'IB', done: false},
+  {id: uid(), section: 'timeline', date: '2026-07-07', title: 'RT Xertica', moment: 'Entrega — sin franja horaria especificada', responsible: 'AM', done: false},
+  {id: uid(), section: 'timeline', date: '2026-07-08', title: 'RT Primax', moment: 'Entrega — sin franja horaria especificada', responsible: 'IB', done: false},
+  {id: uid(), section: 'pending', date: '', title: 'Redinter: faltan reels', moment: 'Bloqueado — pendiente de aprobación del cliente', responsible: 'IB', done: false}
+];
+
+/* ---------- kvdb.io backend ---------- */
+
+function getStoredRoom(){
+  try{ return localStorage.getItem(ROOM_STORAGE_KEY); }catch(e){ return null; }
+}
+function storeRoom(id){
+  try{ localStorage.setItem(ROOM_STORAGE_KEY, id); }catch(e){}
+}
+function clearRoom(){
+  try{ localStorage.removeItem(ROOM_STORAGE_KEY); }catch(e){}
+}
+
+async function createRoom(){
+  var res = await fetch(KVDB_BASE + '/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/x-www-form-urlencoded'},
+    body: 'email=' + encodeURIComponent('equipo@calendario.local')
+  });
+  if(!res.ok) throw new Error('No se pudo crear la sala');
+  var id = (await res.text()).trim();
+  if(!id) throw new Error('Respuesta vacía al crear la sala');
+  return id;
+}
+
+async function fetchTasksRemote(roomId){
+  var res = await fetch(KVDB_BASE + '/' + encodeURIComponent(roomId) + '/' + TASKS_KEY, { cache: 'no-store' });
+  if(res.status === 404) return null;
+  if(!res.ok) throw new Error('Error al leer la sala');
+  return await res.text();
+}
+
+async function saveTasksRemote(roomId, jsonText){
+  var res = await fetch(KVDB_BASE + '/' + encodeURIComponent(roomId) + '/' + TASKS_KEY, {
+    method: 'POST',
+    body: jsonText
+  });
+  if(!res.ok) throw new Error('Error al guardar');
+}
+
+/* ---------- status / render (same as before) ---------- */
+
+function setStatus(text, mode){
+  statusEl.textContent = text;
+  statusEl.classList.remove('live', 'error');
+  if(mode){ statusEl.classList.add(mode); }
+}
+
+function svgCheck(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="#16161A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+}
+
+function render(){
+  var timelineTasks = tasks.filter(function(t){ return t.section === 'timeline'; });
+  var pendingTasks = tasks.filter(function(t){ return t.section === 'pending'; });
+
+  railTimeline.classList.toggle('empty', timelineTasks.length === 0);
+  railTimeline.innerHTML = '';
+  if(timelineTasks.length === 0){
+    railTimeline.innerHTML = '<div class="empty-msg">Sin tareas todavía.</div>';
+  }
+  timelineTasks.forEach(function(t){
+    var c = colorFor(t.responsible);
+    var fd = formatDate(t.date);
+    var item = document.createElement('div');
+    item.className = 'item' + (t.done ? ' is-done' : '');
+    item.setAttribute('data-id', t.id);
+    if(editingId === t.id){
+      item.innerHTML = '<div class="node" style="background:' + c.dot + ';box-shadow:0 0 0 1px ' + c.dot + ';"></div><div id="editTarget"></div>';
+      railTimeline.appendChild(item);
+      buildEditForm(document.getElementById('editTarget'), t);
+      return;
+    }
+    item.innerHTML =
+      '<div class="node' + (t.done ? ' done' : '') + '" style="background:' + (t.done ? '' : c.dot) + ';box-shadow:0 0 0 1px ' + (t.done ? 'var(--green)' : c.dot) + ';"></div>' +
+      '<div class="card">' +
+        '<button class="check' + (t.done ? ' checked' : '') + '" data-action="toggle" aria-label="Marcar como realizada">' + svgCheck() + '</button>' +
+        '<div class="daycol"><div class="dayname">' + esc(fd.dayname) + '</div><div class="daynum">' + esc(fd.daynum) + '</div></div>' +
+        '<div class="content"><div class="title">' + esc(t.title) + '</div><div class="moment">' + esc(t.moment || '') + '</div></div>' +
+        '<div class="tag" style="background:' + c.bg + ';color:' + c.fg + ';">' + esc(t.responsible || '—') + '</div>' +
+        '<div class="actions">' +
+          '<button class="edit" data-action="edit" aria-label="Editar tarea">✎</button>' +
+          '<button class="del" data-action="delete">✕</button>' +
+        '</div>' +
+      '</div>';
+    railTimeline.appendChild(item);
+  });
+
+  listPending.innerHTML = '';
+  if(pendingTasks.length === 0){
+    listPending.innerHTML = '<div class="empty-msg">Nada pendiente de aprobación.</div>';
+  }
+  pendingTasks.forEach(function(t){
+    var c = colorFor(t.responsible);
+    var item = document.createElement('div');
+    item.className = 'item' + (t.done ? ' is-done' : '');
+    item.setAttribute('data-id', t.id);
+    item.style.marginBottom = '10px';
+    if(editingId === t.id){
+      item.innerHTML = '<div id="editTarget"></div>';
+      listPending.appendChild(item);
+      buildEditForm(document.getElementById('editTarget'), t);
+      return;
+    }
+    item.innerHTML =
+      '<div class="pending-card">' +
+        '<button class="check' + (t.done ? ' checked' : '') + '" data-action="toggle" aria-label="Marcar como realizada">' + svgCheck() + '</button>' +
+        '<div class="content"><div class="title">' + esc(t.title) + '</div><div class="moment">' + esc(t.moment || '') + '</div></div>' +
+        '<div class="tag" style="background:' + c.bg + ';color:' + c.fg + ';">' + esc(t.responsible || '—') + '</div>' +
+        '<div class="actions">' +
+          '<button class="edit" data-action="edit" aria-label="Editar tarea">✎</button>' +
+          '<button class="del" data-action="delete">✕</button>' +
+        '</div>' +
+      '</div>';
+    listPending.appendChild(item);
+  });
+
+  footerCount.textContent = tasks.length + (tasks.length === 1 ? ' tarea' : ' tareas') +
+    ' · ' + tasks.filter(function(t){return t.done;}).length + ' completadas';
+}
+
+function esc(s){
+  var d = document.createElement('div');
+  d.textContent = s == null ? '' : s;
+  return d.innerHTML;
+}
+
+async function persist(){
+  try{
+    setStatus('Guardando…');
+    await saveTasksRemote(currentRoom, JSON.stringify(tasks));
+    lastSerialized = JSON.stringify(tasks);
+    setStatus('Sincronizado · visible para tu equipo', 'live');
+    return true;
+  }catch(e){
+    setStatus('No se pudo guardar — reintenta', 'error');
+    return false;
+  }
+}
+
+async function fetchRemote(){
+  if(formOpen || editingId || pendingDelete || document.hidden) return false;
+  try{
+    var remoteSerialized = await fetchTasksRemote(currentRoom);
+    if(remoteSerialized !== null && remoteSerialized !== lastSerialized){
+      tasks = JSON.parse(remoteSerialized);
+      lastSerialized = remoteSerialized;
+      render();
+      flashSync();
+    }
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function flashSync(){
+  setStatus('Actualizado por otra persona', 'live');
+  statusEl.style.color = 'var(--violet)';
+  setTimeout(function(){
+    statusEl.style.color = '';
+    setStatus('Sincronizado · visible para tu equipo', 'live');
+  }, 1800);
+}
+
+function clickOutsideHandlers(){
+  document.addEventListener('click', function(ev){
+    if(pendingDelete && !ev.target.closest('[data-action="delete"]')){
+      var btn = document.querySelector('.del.confirm');
+      if(btn){ btn.classList.remove('confirm'); btn.textContent = '✕'; }
+      pendingDelete = null;
+    }
+  });
+}
+
+function wireEvents(container){
+  container.addEventListener('click', async function(ev){
+    var actionEl = ev.target.closest('[data-action]');
+    if(!actionEl) return;
+    var item = ev.target.closest('.item');
+    var id = item.getAttribute('data-id');
+    var task = tasks.find(function(t){ return t.id === id; });
+    if(!task) return;
+
+    if(actionEl.dataset.action === 'toggle'){
+      task.done = !task.done;
+      render();
+      await persist();
+    }
+
+    if(actionEl.dataset.action === 'delete'){
+      if(pendingDelete === id){
+        tasks = tasks.filter(function(t){ return t.id !== id; });
+        pendingDelete = null;
+        render();
+        await persist();
+      } else {
+        document.querySelectorAll('.del.confirm').forEach(function(b){ b.classList.remove('confirm'); b.textContent = '✕'; });
+        actionEl.classList.add('confirm');
+        actionEl.textContent = '¿Borrar?';
+        pendingDelete = id;
+      }
+    }
+
+    if(actionEl.dataset.action === 'edit'){
+      editingId = id;
+      formOpen = true;
+      render();
+    }
+
+    if(actionEl.dataset.action === 'cancel-edit'){
+      editingId = null;
+      formOpen = false;
+      render();
+    }
+
+    if(actionEl.dataset.action === 'save-edit'){
+      var title = document.getElementById('e_title').value.trim();
+      if(!title){ document.getElementById('e_title').focus(); return; }
+      task.title = title;
+      task.moment = document.getElementById('e_moment').value.trim();
+      task.responsible = document.getElementById('e_resp').value.trim() || '—';
+      if(task.section === 'timeline'){
+        task.date = document.getElementById('e_date').value;
+      }
+      editingId = null;
+      formOpen = false;
+      render();
+      await persist();
+    }
+  });
+}
+
+function buildEditForm(target, task){
+  var section = task.section;
+  target.innerHTML =
+    '<div class="form-card">' +
+      '<div class="form-grid full">' +
+        (section === 'timeline' ?
+          '<div><label>Fecha de entrega</label><input type="date" id="e_date" value="' + esc(task.date || '') + '"></div>'
+          : '') +
+      '</div>' +
+      '<div class="form-grid full">' +
+        '<div><label>Título</label><input type="text" id="e_title" value="' + esc(task.title || '') + '"></div>' +
+      '</div>' +
+      '<div class="form-grid full">' +
+        '<div><label>Detalle (opcional)</label><input type="text" id="e_moment" value="' + esc(task.moment || '') + '"></div>' +
+      '</div>' +
+      '<div class="form-grid">' +
+        '<div><label>Responsable</label><input type="text" id="e_resp" value="' + esc(task.responsible || '') + '"></div>' +
+      '</div>' +
+      '<div class="form-actions">' +
+        '<button class="btn btn-primary" data-action="save-edit">Guardar cambios</button>' +
+        '<button class="btn btn-ghost" data-action="cancel-edit">Cancelar</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function buildForm(target, section, onCancel){
+  target.innerHTML =
+    '<div class="form-card">' +
+      '<div class="form-grid full">' +
+        (section === 'timeline' ?
+          '<div><label>Fecha de entrega</label><input type="date" id="f_date"></div>'
+          : '') +
+      '</div>' +
+      '<div class="form-grid full">' +
+        '<div><label>Título</label><input type="text" id="f_title" placeholder="Nombre de la tarea"></div>' +
+      '</div>' +
+      '<div class="form-grid full">' +
+        '<div><label>Detalle (opcional)</label><input type="text" id="f_moment" placeholder="Ej. Por la tarde"></div>' +
+      '</div>' +
+      '<div class="form-grid">' +
+        '<div><label>Responsable</label><input type="text" id="f_resp" placeholder="AM, IB…"></div>' +
+      '</div>' +
+      '<div class="form-actions">' +
+        '<button class="btn btn-primary" id="f_save">Agregar tarea</button>' +
+        '<button class="btn btn-ghost" id="f_cancel">Cancelar</button>' +
+      '</div>' +
+    '</div>';
+
+  document.getElementById('f_cancel').addEventListener('click', function(){
+    target.innerHTML = '';
+    onCancel();
+  });
+
+  document.getElementById('f_save').addEventListener('click', async function(){
+    var title = document.getElementById('f_title').value.trim();
+    if(!title){ document.getElementById('f_title').focus(); return; }
+    var moment = document.getElementById('f_moment').value.trim();
+    var resp = document.getElementById('f_resp').value.trim() || '—';
+    var date = section === 'timeline' ? document.getElementById('f_date').value : '';
+
+    tasks.push({ id: uid(), section: section, date: date, title: title, moment: moment, responsible: resp, done: false });
+    render();
+    target.innerHTML = '';
+    onCancel();
+    await persist();
+  });
+}
+
+/* ---------- boot ---------- */
+
+function startApp(){
+  statusEl = document.getElementById('syncStatus');
+  railTimeline = document.getElementById('railTimeline');
+  listPending = document.getElementById('listPending');
+  footerCount = document.getElementById('footerCount');
+
+  document.getElementById('gateWrap').style.display = 'none';
+  document.getElementById('appWrap').style.display = 'block';
+
+  document.getElementById('roomInfo').style.display = 'flex';
+  document.getElementById('roomCodeDisplay').textContent = currentRoom;
+  document.getElementById('copyRoomBtn').addEventListener('click', function(){
+    navigator.clipboard.writeText(currentRoom).then(function(){
+      var btn = document.getElementById('copyRoomBtn');
+      var old = btn.textContent;
+      btn.textContent = '¡Copiado!';
+      setTimeout(function(){ btn.textContent = old; }, 1500);
+    }).catch(function(){});
+  });
+  document.getElementById('leaveRoomBtn').addEventListener('click', function(){
+    if(confirm('Esto te saca de la sala actual en este dispositivo (los datos del equipo no se borran). ¿Continuar?')){
+      clearRoom();
+      location.reload();
+    }
+  });
+
+  document.getElementById('addTimelineBtn').addEventListener('click', function(){
+    var target = document.getElementById('formTimeline');
+    var btn = document.getElementById('addTimelineBtn');
+    btn.style.display = 'none';
+    formOpen = true;
+    buildForm(target, 'timeline', function(){ btn.style.display = 'block'; formOpen = false; });
+  });
+
+  document.getElementById('addPendingBtn').addEventListener('click', function(){
+    var target = document.getElementById('formPending');
+    var btn = document.getElementById('addPendingBtn');
+    btn.style.display = 'none';
+    formOpen = true;
+    buildForm(target, 'pending', function(){ btn.style.display = 'block'; formOpen = false; });
+  });
+
+  wireEvents(railTimeline);
+  wireEvents(listPending);
+  clickOutsideHandlers();
+
+  render();
+  setStatus('Sincronizado · visible para tu equipo', 'live');
+  pollTimer = setInterval(fetchRemote, POLL_MS);
+}
+
+async function bootWithRoom(roomId, isNewRoom){
+  currentRoom = roomId;
+  storeRoom(roomId);
+  statusEl = document.getElementById('syncStatus') || statusEl;
+
+  try{
+    if(isNewRoom){
+      tasks = SEED;
+      lastSerialized = JSON.stringify(tasks);
+    } else {
+      var remote = await fetchTasksRemote(roomId);
+      if(remote === null){
+        tasks = [];
+        lastSerialized = JSON.stringify(tasks);
+      } else {
+        tasks = JSON.parse(remote);
+        lastSerialized = remote;
+      }
+    }
+  }catch(e){
+    tasks = [];
+  }
+
+  startApp();
+
+  if(isNewRoom){
+    await persist();
+  }
+}
+
+(function init(){
+  var existingRoom = getStoredRoom();
+
+  if(existingRoom){
+    bootWithRoom(existingRoom, false);
+    return;
+  }
+
+  document.getElementById('gateWrap').style.display = 'block';
+
+  document.getElementById('gateCreateBtn').addEventListener('click', async function(){
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Creando…';
+    try{
+      var id = await createRoom();
+      bootWithRoom(id, true);
+    }catch(e){
+      btn.disabled = false;
+      btn.textContent = 'Crear sala';
+      alert('No se pudo crear la sala. Revisa tu conexión e intenta de nuevo.');
+    }
+  });
+
+  document.getElementById('gateJoinBtn').addEventListener('click', async function(){
+    var input = document.getElementById('gateJoinInput');
+    var code = input.value.trim();
+    var errEl = document.getElementById('gateError');
+    errEl.classList.remove('show');
+    if(!code){ input.focus(); return; }
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Conectando…';
+    try{
+      await fetchTasksRemote(code); // throws on real connection problems, returns null if just empty
+      bootWithRoom(code, false);
+    }catch(e){
+      errEl.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Unirme';
+    }
+  });
+})();
+</script>
+</body>
+</html>
